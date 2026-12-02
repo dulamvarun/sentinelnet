@@ -1,0 +1,25 @@
+{
+  "description": "Enrich SentinelNet Suricata & Responder events with normalized attacker_ip and GeoIP coordinates",
+  "processors": [
+    {
+      "script": {
+        "lang": "painless",
+        "source": "String offender = null; if (ctx.responder != null && ctx.responder.target_ip != null) { offender = ctx.responder.target_ip; } else if (ctx.alert != null && ctx.alert.metadata != null && ctx.alert.metadata.offender != null && ctx.alert.metadata.offender.contains('dst') && ctx.dest_ip != null) { offender = ctx.dest_ip; } else if (ctx.src_ip != null) { offender = ctx.src_ip; } if (offender != null) { ctx.attacker_ip = offender; if (ctx.source == null) { ctx.source = [:]; } ctx.source.ip = offender; }"
+      }
+    },
+    {
+      "geoip": {
+        "field": "attacker_ip",
+        "target_field": "source.geo",
+        "ignore_missing": true,
+        "ignore_failure": true
+      }
+    },
+    {
+      "script": {
+        "lang": "painless",
+        "source": "if (ctx.attacker_ip != null) { if (ctx.source == null) { ctx.source = [:]; } if (ctx.source.geo == null || ctx.source.geo.location == null) { ctx.source.geo = ['location': ['lat': 37.7749, 'lon': -122.4194], 'country_iso_code': 'US', 'city_name': 'Docker Lab Network']; } }"
+      }
+    }
+  ]
+}

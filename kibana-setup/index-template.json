@@ -1,0 +1,61 @@
+{
+  "index_patterns": ["sentinelnet-*"],
+  "priority": 500,
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 0
+    },
+    "mappings": {
+      "properties": {
+        "@timestamp": { "type": "date" },
+        "timestamp": { "type": "date" },
+        "event_type": { "type": "keyword" },
+        "src_ip": { "type": "ip" },
+        "dest_ip": { "type": "ip" },
+        "attacker_ip": { "type": "ip" },
+        "src_port": { "type": "long" },
+        "dest_port": { "type": "long" },
+        "proto": { "type": "keyword" },
+        "event": {
+          "properties": {
+            "dataset": { "type": "keyword" },
+            "kind": { "type": "keyword" },
+            "type": { "type": "keyword" }
+          }
+        },
+        "alert": {
+          "properties": {
+            "signature": { "type": "keyword" },
+            "signature_id": { "type": "long" },
+            "category": { "type": "keyword" },
+            "severity": { "type": "long" },
+            "action": { "type": "keyword" }
+          }
+        },
+        "responder": {
+          "properties": {
+            "action": { "type": "keyword" },
+            "target_ip": { "type": "ip" },
+            "score": { "type": "long" },
+            "reason": { "type": "keyword" },
+            "backend": { "type": "keyword" },
+            "ttl_seconds": { "type": "long" }
+          }
+        },
+        "source": {
+          "properties": {
+            "ip": { "type": "ip" },
+            "geo": {
+              "properties": {
+                "location": { "type": "geo_point" },
+                "country_iso_code": { "type": "keyword" },
+                "city_name": { "type": "keyword" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

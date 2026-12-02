@@ -1,0 +1,52 @@
+http.enabled: true
+http.host: "0.0.0.0"
+http.port: 5066
+
+filebeat.inputs:
+  - type: filestream
+    id: sentinelnet-suricata-eve
+    enabled: true
+    paths:
+      - /var/log/suricata/eve.json
+    parsers:
+      - ndjson:
+          target: ""
+          overwrite_keys: true
+          add_error_key: true
+    fields:
+      event.dataset: suricata.eve
+    fields_under_root: true
+    processors:
+      - timestamp:
+          field: timestamp
+          layouts:
+            - "2006-01-02T15:04:05.999999-0700"
+            - "2006-01-02T15:04:05.999999Z0700"
+            - "2006-01-02T15:04:05.999999Z"
+            - "RFC3339Nano"
+          ignore_missing: true
+          ignore_failure: true
+
+  - type: filestream
+    id: sentinelnet-responder-audit
+    enabled: true
+    paths:
+      - /var/log/sentinelnet/audit.jsonl
+    parsers:
+      - ndjson:
+          target: ""
+          overwrite_keys: true
+          add_error_key: true
+    fields:
+      service: responder
+    fields_under_root: true
+
+setup.ilm.enabled: false
+setup.template.enabled: false
+
+output.elasticsearch:
+  hosts: ["${ELASTICSEARCH_URL:http://172.28.0.10:9200}"]
+  index: "sentinelnet-events-%{+yyyy.MM.dd}"
+  pipeline: "sentinelnet-enrich"
+
+logging.level: info
